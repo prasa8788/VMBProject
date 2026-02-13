@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Be My Valentine?</title>
+  <title>Love Quiz 💖</title>
   <style>
     body {
       font-family: Arial, sans-serif;
@@ -12,6 +12,7 @@
       justify-content: center;
       align-items: center;
       text-align: center;
+      margin: 0;
     }
 
     .card {
@@ -19,6 +20,7 @@
       padding: 40px;
       border-radius: 12px;
       box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      max-width: 550px;
     }
 
     button {
@@ -44,22 +46,74 @@
 </head>
 <body>
   <div class="card">
-    <h1>Will you be my Valentine? ❤️</h1>
-    <button class="yes" onclick="sayYes()">Yes</button>
-    <button class="no" onmouseover="moveButton(this)">No</button>
+    <h1 id="question">Hi Handsome! Good Morning! Hope you slept well :) May I ask you some questions?</h1>
+    <div id="buttons">
+      <button class="yes" onclick="nextQuestion('Yes')">Yes 😍 (No other option 😏)</button>
+    </div>
     <p id="response"></p>
   </div>
 
   <script>
-    function sayYes() {
-      document.getElementById("response").innerText =
-        "Best decision ever. 🌹";
+    const questions = [
+      { text: "Do you love me?", options: ["Yes ❤️"] },
+      { text: "Are you happy with me?", options: ["Yes 😊", "No 😢"], handleNo: true },
+      { text: "Would you promise to stand by my side as my equal partner, to ensure our love continues to grow?", options: ["Yes 💖"] },
+      { text: "Would you promise to keep your small OCD as it is?", options: ["Yes 😅"] },
+      { text: "Would you promise to be my best friend, to laugh with me, and to encourage me in all my dreams?", options: ["Yes 💕"] },
+      { text: "Would you promise to kiss me, hug me, love me, even if I don't want to?", options: ["Yes 😘"] },
+      { text: "Would you promise to dance with me in the rain?", options: ["Yes 🌧️"] },
+      { text: "Would you promise to eat ice cream at midnight?", options: ["Yes 🍦"] },
+      { text: "You cleared this level! ♟️ Since you love chess, you played this perfectly!", options: ["Next ❤️"] },
+      { text: "My Promise: Bunny, I promise to choose you today, and I will choose you again tomorrow. I promise to walk beside you, no matter where life takes us. I promise to always listen with an open heart, especially when things are quiet. I promise to be here not just for the good times, but for all of it. I promise not to let you forget how much you are loved. I promise to be your safe place when the world feels heavy. I promise to love you till my last breath.", options: ["Next 💕"] },
+      { text: "Will you be my Valentine?", options: ["Yes 💖"] },
+      { text: "Will you marry me?", options: ["Yes 💍"], final: true }
+    ];
+
+    let current = 0;
+
+    function nextQuestion(optionClicked) {
+      const q = questions[current];
+
+      // Handle "No" click for 'Are you happy with me?'
+      if(q.handleNo && optionClicked === "No 😢") {
+        document.getElementById("response").innerText = "You broke my heart 💔. But do you want to change your answer?";
+        const buttonsDiv = document.getElementById("buttons");
+        buttonsDiv.innerHTML = `<button class="yes" onclick="nextQuestion('Yes 😊')">Yes 💖</button>`;
+        return;
+      }
+
+      current++;
+      if(current < questions.length) {
+        showQuestion();
+      } else {
+        // Final step after "Will you marry me?"
+        document.getElementById("question").innerText = "Call me if your answer is Yes! ❤️📞";
+        document.getElementById("buttons").innerHTML = "";
+        document.getElementById("response").innerText = "";
+      }
     }
 
-    function moveButton(button) {
-      button.style.position = "absolute";
-      button.style.top = Math.random() * window.innerHeight + "px";
-      button.style.left = Math.random() * window.innerWidth + "px";
+    function showQuestion() {
+      const q = questions[current];
+      document.getElementById("question").innerText = q.text;
+      const buttonsDiv = document.getElementById("buttons");
+      buttonsDiv.innerHTML = "";
+
+      q.options.forEach(opt => {
+        const btn = document.createElement("button");
+        btn.innerText = opt;
+        btn.className = "yes";
+        btn.onclick = () => nextQuestion(opt);
+        buttonsDiv.appendChild(btn);
+      });
+
+      if(q.handleNo && !q.options.includes("No 😢")) {
+        const noBtn = document.createElement("button");
+        noBtn.innerText = "No 😢";
+        noBtn.className = "no";
+        noBtn.onclick = () => nextQuestion("No 😢");
+        buttonsDiv.appendChild(noBtn);
+      }
     }
   </script>
 </body>
